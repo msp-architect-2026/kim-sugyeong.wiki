@@ -15,19 +15,19 @@
 ### 1. 서비스 설계 (Product Design)
 | 문서명 | 주요 내용 | 바로가기 |
 | :--- | :--- | :--- |
-| **🖥 화면 구성** | PWA 기반 UI Flow, 성적표 업로드 UX, 결제 플로우 | [이동하기](UI-Flow) |
-| **🧩 애플리케이션 아키텍처** | FastAPI(분석) & Spring Boot(도메인) 멀티 런타임 구조 | [이동하기](Application-Architecture) |
+| **🖥 화면 구성** | PWA 기반 UI Flow, 성적표 업로드 UX, 결제 플로우 | [화면 구성](화면-구성) |
+| **🧩 애플리케이션 아키텍처** | FastAPI(분석) & Spring Boot(도메인) 멀티 런타임 구조 | [Application Architecture](Application-Architecture) |
 
 ### 2. 데이터 및 인터페이스 (Data & API)
 | 문서명 | 주요 내용 | 바로가기 |
 | :--- | :--- | :--- |
-| **📡 API 명세서** | 인증, OCR(PaddleOCR), 결제(Toss), 대학 추천 API | [이동하기](API-Specification) |
-| **🗃 ERD 설계** | User, OCR, Application, Payment 테이블 간의 RDBMS 설계 | [이동하기](ERD) |
+| **📡 API 명세서** | 인증, OCR(PaddleOCR), 결제(Toss), 대학 추천 API | [API 명세](API-명세) |
+| **🗃 ERD 설계** | User, OCR, Application, Payment 테이블 간의 RDBMS 설계 | [ERD](ERD) |
 
 ### 3. 인프라 및 운영 (Infra & DevOps)
 | 문서명 | 주요 내용 | 바로가기 |
 | :--- | :--- | :--- |
-| **🏗 인프라 구성도** | K8s Cluster, Ingress, ArgoCD, Harbor, MinIO 설정 | [이동하기](Infra-Architecture) |
+| **🏗 인프라 구성도** | K8s Cluster, Ingress, ArgoCD, Harbor, MinIO 설정 | [Infra Architecture](Infra-Architecture) |
 | **🚀 CI/CD 파이프라인** | GitLab Runner를 활용한 이미지 빌드 및 ArgoCD 배포 전략 | [이동하기](Deployment-Pipeline) |
 | **📊 모니터링 & 테스트** | Prometheus + Grafana 대시보드 및 k6 시나리오 가이드 | [이동하기](Monitoring-and-Load-Test) |
 ---
