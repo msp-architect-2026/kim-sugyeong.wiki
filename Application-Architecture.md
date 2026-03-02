@@ -1,8 +1,6 @@
 # 🧩 Application Architecture
 
-[← Wiki Home](Home)
 
----
 
 ## 전체 서비스 구성도
 
@@ -235,4 +233,4 @@ def get_recommendations(ocr_result_id: str, user_id: str):
 
 ---
 
-[← Wiki Home](Home)
+[🏠 Wiki Home으로 돌아가기](Home)
