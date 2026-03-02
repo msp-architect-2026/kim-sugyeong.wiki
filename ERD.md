@@ -1,50 +1,6 @@
-<html>
-<body>
-<!--StartFragment--><html><head></head><body><h1>🗃 ERD</h1>
-<p><a href="https://claude.ai/chat/Home">← Wiki Home</a></p>
-<hr>
-<h2>테이블 관계도</h2>
-<pre><code>USERS
-  │
-  ├─── 1:N ──► OCR_RESULTS
-  │                │
-  │                ├─── 1:N ──► GRADE_SCORES
-  │                │
-  │                └─── 1:N ──► RECOMMENDATIONS
-  │                                   │
-  │                          N:1 ──► UNIVERSITIES
-  │                                   │
-  │                          N:1 ──► DEPARTMENTS
-  │
-  ├─── 1:N ──► PAYMENTS
-  │
-  └─── 1:N ──► APPLICATIONS
-                     │
-            N:1 ──► UNIVERSITIES
-                     │
-            N:1 ──► DEPARTMENTS
-</code></pre>
-<hr>
-<h2>테이블 상세 정의</h2>
-<h3><code>USERS</code> — 사용자</h3>
+# 🗃 ERD
 
-컬럼 | 타입 | 제약 | 설명
--- | -- | -- | --
-id | UUID | PK | 사용자 고유 ID
-email | VARCHAR(255) | UNIQUE, NOT NULL | 이메일 (로그인 ID)
-password_hash | VARCHAR(255) | NOT NULL | bcrypt 해시 비밀번호
-name | VARCHAR(50) | NOT NULL | 이름
-role | ENUM | NOT NULL | USER / ADMIN
-created_at | TIMESTAMP | NOT NULL | 가입일시
-updated_at | TIMESTAMP | NOT NULL | 수정일시
-
-
-<hr>
-<p><a href="https://claude.ai/chat/Home">← Wiki Home</a></p></body></html><!--EndFragment-->
-</body>
-</html># 🗃 ERD
-
-[[← Wiki Home](https://claude.ai/chat/Home)](Home)
+[← Wiki Home](Home)
 
 ---
 
@@ -206,4 +162,4 @@ USERS
 
 ---
 
-[[← Wiki Home](https://claude.ai/chat/Home)](Home)
+[← Wiki Home](Home)
