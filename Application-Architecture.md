@@ -1,5 +1,8 @@
 # 🧩 Application Architecture
 
+[🏠 Wiki Home으로 돌아가기](Home)
+
+---
 
 
 ## 전체 서비스 구성도
