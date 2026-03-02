@@ -1,3 +1,54 @@
+# 🎓 수능 AI 대학 입시 예측 플랫폼 — Wiki
+
+> 이 Wiki는 프로젝트의 모든 설계 문서를 담고 있습니다.  
+> 개발 시작 전 반드시 각 문서를 숙지하세요.
+
+---
+
+## 📂 Wiki 문서 목록
+
+| 문서 | 내용 요약 | 바로가기 |
+|------|----------|---------|
+| 🖥 **화면 구성** | 전체 UI Flow · 페이지별 와이어프레임 · 라우팅 구조 | [화면 구성](화면-구성) |
+| 📡 **API 명세** | 인증 · OCR · 추천 · 결제 · 랭킹 · 원서 접수 전체 API | [API 명세](API-명세) |
+| 🗃 **ERD** | 테이블 정의 · 컬럼 상세 · 관계 설명 | [ERD](ERD) |
+| 🏗 **Infra Architecture** | On-Premise K8s 구성도 · 각 컴포넌트 역할 · 배포 흐름 | [Infra Architecture](Infra-Architecture) |
+| 🧩 **Application Architecture** | 서비스 분리 구조 · 계층 설계 · 데이터 흐름 | [Application Architecture](Application-Architecture) |
+
+<!--
+---
+
+## 🗓 진행 현황
+
+| 단계 | 내용 | 상태 |
+|------|------|------|
+| 1 | 개인 repo main branch README 작성 | ⬜ |
+| 2 | Wiki 문서 전체 등록 | ⬜ |
+| 3 | Project 칸반보드 마일스톤 + 이슈 등록 | ⬜ |
+
+<!--
+---
+
+## 🔗 외부 링크
+
+| 항목 | 링크 |
+|------|------|
+| GitHub Repository | [링크 삽입] |
+| Project 칸반보드 | [링크 삽입] |
+| 피그마 와이어프레임 | [링크 삽입] |
+| API 테스트 (Swagger) | [링크 삽입] |
+
+-->
+
+
+
+
+
+
+
+
+
+<!--
 # 📚 PassGuard Technical Wiki: Architecture & Engineering Whitepaper
 
 > **"수험생에게는 데이터 기반의 정확한 입시 예측을, 엔지니어링적으로는 클라우드 종속성을 완벽히 탈피한 100% 온프레미스 고가용성(HA) 아키텍처를 증명하는 프로젝트입니다."**
@@ -67,3 +118,4 @@ PassGuard 아키텍처의 가장 깊은 곳에 담긴 치열한 엔지니어링 
 ### 🚀 성능 검증 및 배포 파이프라인
 * 🔥 [**Performance & HPA (부하 테스트 리포트)**](./Performance-Test) : k6를 활용한 스파이크 트래픽 시뮬레이션, Prometheus 메트릭을 통한 HPA 반응 속도 분석 및 Cold Start 제어 트러블슈팅.
 * 🔄 [**GitOps Pipeline (CI/CD 배포 자동화)**](./GitOps-Pipeline) : GitLab CI를 통한 Docker 이미지 빌드부터, ArgoCD를 이용한 무중단 롤링 배포(Rolling Update) 및 즉각적 롤백 아키텍처.
+-->
