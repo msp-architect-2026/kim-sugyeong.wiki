@@ -1,3 +1,87 @@
+<div align="center">
+
+# 🎓 수능 AI 대학 입시 예측 플랫폼
+### AI-Powered CSAT Result Analysis & University Admission Prediction
+**On-Premise Kubernetes · ArgoCD · Kafka · AI OCR**
+
+---
+
+[ 프로젝트 개요 ] | [ 시스템 아키텍처 ] | [ 기술 블로그 ] | [ 결과물 리포트 ]
+
+</div>
+
+## 📑 상세 설계 문서 (Documentation Map)
+
+### 1. 서비스 설계 (Product Design)
+| 문서명 | 주요 내용 | 바로가기 |
+| :--- | :--- | :--- |
+| **🖥 화면 구성** | PWA 기반 UI Flow, 성적표 업로드 UX, 결제 플로우 | [이동하기](UI-Flow) |
+| **🧩 애플리케이션 아키텍처** | FastAPI(분석) & Spring Boot(도메인) 멀티 런타임 구조 | [이동하기](Application-Architecture) |
+
+### 2. 데이터 및 인터페이스 (Data & API)
+| 문서명 | 주요 내용 | 바로가기 |
+| :--- | :--- | :--- |
+| **📡 API 명세서** | 인증, OCR(PaddleOCR), 결제(Toss), 대학 추천 API | [이동하기](API-Specification) |
+| **🗃 ERD 설계** | User, OCR, Application, Payment 테이블 간의 RDBMS 설계 | [이동하기](ERD) |
+
+### 3. 인프라 및 운영 (Infra & DevOps)
+| 문서명 | 주요 내용 | 바로가기 |
+| :--- | :--- | :--- |
+| **🏗 인프라 구성도** | K8s Cluster, Ingress, ArgoCD, Harbor, MinIO 설정 | [이동하기](Infra-Architecture) |
+| **🚀 CI/CD 파이프라인** | GitLab Runner를 활용한 이미지 빌드 및 ArgoCD 배포 전략 | [이동하기](Deployment-Pipeline) |
+| **📊 모니터링 & 테스트** | Prometheus + Grafana 대시보드 및 k6 시나리오 가이드 | [이동하기](Monitoring-and-Load-Test) |
+---
+
+## 🏗️ System Architecture
+수능 성적 발표 당일의 **폭발적인 트래픽($10^n$)**과 **대용량 이미지 분석**을 안정적으로 처리하기 위한 고가용성 아키텍처입니다.
+
+
+
+### 💡 Core Engineering Points
+* **Traffic Control**: **HPA(Horizontal Pod Autoscaler)**를 활용하여 실시간 트래픽에 따른 동적 리소스 확장.
+* **Async Pipeline**: **Kafka** 기반의 비동기 워커 구조로 이미지 분석 부하를 메인 API 서버와 격리.
+* **Data Optimization**: **PostgreSQL Partitioning**을 통한 대용량 데이터 조회 성능 최적화.
+* **Real-time Ranking**: **Redis Sorted Set**을 활용한 $O(\log N)$ 성능의 지원 현황 집계.
+
+---
+
+## 🛠️ Tech Stack & Role (1-Person)
+
+| 분류 | 기술 스택 | 수행 역할 |
+| :---: | :--- | :--- |
+| **Frontend** | React, Vite, TailwindCSS | PWA 기반 크로스 플랫폼 UI/UX 개발 |
+| **Backend** | FastAPI, Spring Boot | AI 분석 서비스 및 비즈니스 도메인 로직 구현 |
+| **AI/OCR** | PaddleOCR, Scikit-learn | 성적표 데이터 추출 및 합격 확률 예측 모델링 |
+| **Infra** | K8s, ArgoCD, Kafka | 온프레미스 인프라 구축 및 메시지 큐 파이프라인 설계 |
+| **Database** | PostgreSQL, Redis, MinIO | 데이터 정합성 설계, 랭킹 캐싱, 오브젝트 스토리지 운영 |
+
+
+<!--
+---
+
+## 📅 Project Milestone
+- [x] **Phase 1**: 아이디어 구체화 및 시스템 아키텍처 설계
+- [ ] **Phase 2**: 온프레미스 K8s 클러스터 및 개발 환경 인프라 구축 (**Ingress**)
+- [ ] **Phase 3**: OCR Worker 및 분석 서비스 API 개발
+- [ ] **Phase 4**: PWA 프론트엔드 및 결제 모듈 연동
+- [ ] **Phase 5**: k6 부하 테스트를 통한 인프라 튜닝 및 최종 문서화
+
+---
+<div align="center">
+
+**Engineering Note**
+"복잡한 문제를 단순화하고, 극한의 트래픽에서도 무너지지 않는 안정적인 아키텍처를 지향합니다."
+
+</div>
+-->
+
+
+
+
+
+
+<!--
+
 # 🎓 수능 AI 대학 입시 예측 플랫폼 — Wiki
 
 > 이 Wiki는 프로젝트의 모든 설계 문서를 담고 있습니다.  
@@ -15,7 +99,6 @@
 | 🏗 **Infra Architecture** | On-Premise K8s 구성도 · 각 컴포넌트 역할 · 배포 흐름 | [Infra Architecture](Infra-Architecture) |
 | 🧩 **Application Architecture** | 서비스 분리 구조 · 계층 설계 · 데이터 흐름 | [Application Architecture](Application-Architecture) |
 
-<!--
 ---
 
 ## 🗓 진행 현황
