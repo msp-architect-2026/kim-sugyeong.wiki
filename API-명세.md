@@ -1,6 +1,6 @@
 # 📡 API 명세
 
-[← Wiki Home](Home)
+[🏠 Wiki Home으로 돌아가기](Home)
 
 > Base URL: `https://api.수능플랫폼.com`  
 > 인증 방식: JWT Bearer Token  
@@ -435,4 +435,4 @@ file: [이미지 파일 JPG/PNG/PDF]
 
 ---
 
-[← Wiki Home](Home)
+[🏠 Wiki Home으로 돌아가기](Home)
