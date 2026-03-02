@@ -28,8 +28,9 @@
 | 문서명 | 주요 내용 | 바로가기 |
 | :--- | :--- | :--- |
 | **🏗 인프라 구성도** | K8s Cluster, Ingress, ArgoCD, Harbor, MinIO 설정 | [Infra Architecture](Infra-Architecture) |
-| **🚀 CI/CD 파이프라인** | GitLab Runner를 활용한 이미지 빌드 및 ArgoCD 배포 전략 | [이동하기](Deployment-Pipeline) |
-| **📊 모니터링 & 테스트** | Prometheus + Grafana 대시보드 및 k6 시나리오 가이드 | [이동하기](Monitoring-and-Load-Test) |
+| **🚀 CI/CD 파이프라인** | GitLab Runner를 활용한 이미지 빌드 및 ArgoCD 배포 전략 | [CI/CD Pipeline](Deployment-Pipeline) |
+| **📊 모니터링 & 테스트** | Prometheus + Grafana 대시보드 및 k6 시나리오 가이드 | [Monitoring & Test](Monitoring-and-Load-Test) |
+
 ---
 
 ## 🏗️ System Architecture
