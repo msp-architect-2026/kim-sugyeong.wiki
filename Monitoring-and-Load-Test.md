@@ -1,6 +1,6 @@
 # 📊 모니터링 & 테스트
 
-[← Wiki Home](Home)
+[🏠 Wiki Home으로 돌아가기](Home)
 
 > Prometheus + Grafana 대시보드 구성 및 K6 부하 테스트 시나리오 가이드  
 > **목표:** 수능 시즌 폭발 트래픽 사전 검증 · HPA 임계값 최적화 · 장애 조기 감지
@@ -572,4 +572,59 @@ export const options = {
 
 ---
 
-[← Wiki Home](Home)
+[🏠 Wiki Home으로 돌아가기](Home)
+
+
+
+<!--
+
+# 📊 모니터링 & 테스트 (Monitoring & Load Test)
+
+본 문서는 시스템의 가용성을 실시간으로 감시하고, **수능 시즌의 극심한 부하**를 견딜 수 있는지 검증하기 위한 모니터링 체계와 테스트 시나리오를 기술합니다.
+
+---
+
+## 📈 실시간 모니터링 전략
+Prometheus와 Grafana를 연동하여 클러스터 전반의 리소스 사용량과 서비스 상태를 가시화합니다.
+
+
+
+### 1. 메트릭 수집 (Prometheus)
+* **Infrastructure**: Node Exporter를 통한 서버 리소스(CPU, RAM, Disk) 수집.
+* **K8s Objects**: Kube-state-metrics를 통해 Pod, Deployment, HPA 상태 모니터링.
+* **Application**: FastAPI/Spring Boot의 커스텀 메트릭 수집 (요청당 응답 시간 등).
+
+### 2. 시각화 및 알림 (Grafana)
+* **대시보드**: HPA 스케일 아웃 현황 및 트래픽 히트맵 대시보드 구축.
+* **Alerting**: 특정 임계치 초과 시 (예: CPU 80%) Slack 알림 전송 설정.
+
+---
+
+## 🚀 k6 부하 테스트 시나리오
+수능 성적표 발표 당일의 트래픽 급증 상황을 가정하여 시스템의 한계를 테스트합니다.
+
+
+
+### 1. 테스트 시나리오 구성
+| 테스트 유형 | 목적 | 시나리오 요약 |
+| :---: | :--- | :--- |
+| **Smoke Test** | 기본 기능 확인 | 최소 부하로 시스템 정상 동작 여부 확인 |
+| **Load Test** | 임계치 확인 | 예상 트래픽(1,000 VU)까지 점진적으로 부하 상승 |
+| **Stress Test** | 고부하 복구력 | 한계를 초과하는 부하(5,000 VU) 투입 후 HPA 동작 및 복구 확인 |
+
+### 2. HPA 검증 결과
+* **목표**: 응답 속도 500ms 미만 유지.
+* **결과**: CPU 60% 도달 시 파드가 2개에서 10개로 자동 확장됨을 확인.
+* **병목 현상 해결**: 테스트 중 발견된 DB Connection Pool 부족 문제를 Redis 캐싱 강화로 해결.
+
+---
+
+## 🛠️ 사용 도구
+* **Monitoring**: Prometheus, Grafana, Loki (Log)
+* **Testing**: k6 (JavaScript 기반 시나리오 작성)
+* **Profile**: Py-spy (Python 분석 서버 성능 프로파일링)
+
+---
+[🏠 Wiki Home으로 돌아가기](Home)
+
+-->
