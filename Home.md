@@ -61,7 +61,7 @@
 | 이슈 | 내용 | 우선순위 |
 |------|------|---------|
 | #8 | Redis (실시간 랭킹 Sorted Set) + MinIO (이미지 스토리지) | 높음 |
-| #9 | Kafka (Strimzi) + OCR Worker 비동기 큐 처리 | 높음 |
+| #9 | Kafka (Strimzi) + OCR Worker 큐 처리 | 높음 |
 | #24 | Vault + External Secrets (시크릿 중앙 관리) | 중간 |
 | #25 | Prometheus + Grafana 모니터링 대시보드 | 중간 |
 | #26 | HPA (수능 시즌 트래픽 자동 스케일) + K6 부하 테스트 | 중간 |
