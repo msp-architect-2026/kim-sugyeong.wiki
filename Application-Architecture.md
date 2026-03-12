@@ -18,31 +18,31 @@
 └────────────────────────────│────────────────────────────────────┘
                              │ HTTPS / REST
 ┌────────────────────────────▼────────────────────────────────────┐
-│                      Gateway Layer                              │
-│              Nginx Ingress (라우팅 + Rate Limiting)              |
-│   /api/ocr·recommend·result → FastAPI                           │
-│   /api/auth·payment·apply   → Spring Boot                       │
+                       Gateway Layer                               
+               Nginx Ingress (라우팅 + Rate Limiting)               
+    /api/ocr·recommend·result → FastAPI                            
+    /api/auth·payment·apply   → Spring Boot                       
 └───────────┬────────────────────────────────┬────────────────────┘
             │                                │
 ┌───────────▼───────────┐   ┌────────────────▼────────────────────┐
-│   FastAPI Service     │   │        Spring Boot Service          │
-│   (Python)            │   │        (Java)                       │
-│                       │   │                                     │
-│ · OCR 상태 조회        │   │ · 회원가입 / 로그인 (JWT)            │
-│ · 대학 추천 API        │   │ · 결제 처리 (토스페이먼츠)           |
-│ · 합격 확률 예측       │   │ · 원서 접수 관리                     │
-│ · 랭킹 조회            │   │ · 마이페이지 이력                    │
-└───────────┬───────────┘   └────────────────┬────────────────────┘
-            │ Kafka Produce                  │
-┌───────────▼───────────┐                    │
-│   Kafka Broker        │                    │
-│   Topic: ocr-jobs     │                    │
-└───────────┬───────────┘                    │
-            │ Kafka Consume                  │
-┌───────────▼───────────┐                    │
-    OCR Worker Service                       │
-    (Python + HPA)                           │
-                                             │
+    FastAPI Service                  Spring Boot Service           
+    (Python)                         (Java)                        
+                                                                   
+  · OCR 상태 조회                · 회원가입 / 로그인 (JWT)             
+  · 대학 추천 API                · 결제 처리 (토스페이먼츠)            
+  · 합격 확률 예측               · 원서 접수 관리                      
+  · 랭킹 조회                    · 마이페이지 이력                    
+└───────────┬───────────┘   └─────────────────┬────────────────────┘
+            │ Kafka Produce                   │
+┌───────────▼───────────┐                     │
+│   Kafka Broker        │                     │
+│   Topic: ocr-jobs     │                     │
+└───────────┬───────────┘                     │
+            │ Kafka Consume                   │
+┌───────────▼───────────┐                     │
+    OCR Worker Service                        │
+    (Python + HPA)                            │
+                                              │
   · PaddleOCR 실행                            │
   · 등급 파싱                                 │
   · 결과 DB 저장                              │
