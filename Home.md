@@ -1,3 +1,112 @@
+# 🎓 수능 AI 대학 입시 예측 플랫폼 — Wiki
+
+> 이 Wiki는 프로젝트의 모든 설계 문서와 이행 결과를 담고 있습니다.
+
+---
+
+## 📂 1. 초기 기획 및 설계 단계 (보존)
+
+> 프로젝트 시작 시 수립한 기획/설계 문서입니다. 평가 기준 원본으로 보존합니다.
+
+| 문서 | 내용 요약 | 바로가기 |
+|------|----------|---------|
+| 🖥 **화면 구성** | 전체 UI Flow · 페이지별 와이어프레임 · 라우팅 구조 | [화면 구성](화면-구성) |
+| 📡 **API 명세** | 인증 · OCR · 추천 · 결제 · 랭킹 · 원서 접수 전체 API | [API 명세](API-명세) |
+| 🗃 **ERD** | 테이블 정의 · 컬럼 상세 · 관계 설명 | [ERD](ERD) |
+| 🏗 **Infra Architecture** | On-Premise K8s 3노드 구성도 · 노드 IP · Harbor · NFS | [Infra Architecture](Infra-Architecture) |
+| 🧩 **Application Architecture** | 서비스 분리 구조 · 계층 설계 · 데이터 흐름 | [Application Architecture](Application-Architecture) |
+| 🚀 **CI/CD 파이프라인** | GitLab CI · Harbor · ArgoCD GitOps · 롤백 전략 | [CI/CD 파이프라인](CI-CD-파이프라인) |
+| 📊 **모니터링 & 테스트** | Prometheus · Grafana · AlertManager · K6 부하 테스트 | [모니터링 & 테스트](모니터링-&-테스트) |
+
+---
+
+## 📂 2. 프로젝트 이행 및 최종 완료 보고서
+
+> 실제 구현 과정, 기술 선택 근거, 트러블슈팅, 향후 계획을 담은 완료 보고서입니다.
+
+| 문서 | 내용 요약 | 바로가기 |
+|------|----------|---------|
+| 📊 **구현 완료 보고서** | 기술 선택 근거 · 트러블슈팅 5건 · GitOps 자동화 · 향후 계획 | [Implementation_Completion_Report.md](../blob/develop/docs/Implementation_Completion_Report.md) |
+| 🐛 **트러블슈팅 기록** | Tailscale 충돌 · 403 에러 · ImagePullBackOff · OOM · CrashLoop 등 | [트러블슈팅 기록](트러블슈팅-기록) |
+
+---
+
+## 🗓 전체 진행 현황
+
+### ✅ 완료된 인프라 이슈
+
+| 이슈 | 내용 | 완료일 |
+|------|------|--------|
+| #1 | K8s 3노드 클러스터 (Calico CNI · `.내부도메인.com` DNS) | W01 Day 1 |
+| #2 | Nginx Ingress + Cert-Manager (NodePort 30080/30443) | W01 Day 1 |
+| #3 | GitLab CE 16.10.0 (DevOps 172.16.10.10 · K8s 클러스터 외부) | W01 Day 1 |
+| #4 | Harbor v2.10.2 (Worker2 · Robot Account · Trivy) | W01 Day 1 |
+| #5 | GitLab Runner K8s Executor + Kaniko 빌드 파이프라인 | W01 Day 2 |
+| #6 | ArgoCD v2.14.2 GitOps (staging Auto / production Manual) | W01 Day 2 |
+| #7 | PostgreSQL 16 StatefulSet · Range Partitioning · Flyway | W01 Day 2 |
+| #37 | 백엔드/프론트엔드 Skeleton + HealthController + Dockerfile | W01 Day 2 |
+
+### ✅ 완료된 핵심 기능 (데모 준비)
+
+| 이슈 | 내용 | 완료일 |
+|------|------|--------|
+| — | FastAPI OCR 스캔 엔드포인트 (`POST /api/ocr/scan` · EasyOCR · CPU-only) | 데모 직전 |
+| — | React PWA 카메라/갤러리 업로드 + 결과 렌더링 UI | 데모 직전 |
+| — | K8s imagePullSecrets · DATABASE_URL 환경변수 체인 수정 | 데모 직전 |
+| — | nip.io Ingress 경로 기반 라우팅 (PC + 모바일 동시 접근) | 데모 직전 |
+| — | PyTorch CPU-only 교체 (OOM 해소, 이미지 ~1.8GB 절감) | 데모 직전 |
+
+### 🔲 향후 예정 이슈
+
+| 이슈 | 내용 | 우선순위 |
+|------|------|---------|
+| #8 | Redis (실시간 랭킹 Sorted Set) + MinIO (이미지 스토리지) | 높음 |
+| #9 | Kafka (Strimzi) + OCR Worker 비동기 큐 처리 | 높음 |
+| #24 | Vault + External Secrets (시크릿 중앙 관리) | 중간 |
+| #25 | Prometheus + Grafana 모니터링 대시보드 | 중간 |
+| #26 | HPA (수능 시즌 트래픽 자동 스케일) + K6 부하 테스트 | 중간 |
+| — | 결제 연동 (토스페이먼츠) | 낮음 |
+| — | 회원 로그인 · JWT 인증 | 낮음 |
+
+---
+
+## 🏗 인프라 구성 요약
+
+```
+On-Premise K8s Cluster (3 Node · Calico CNI)
+  Master  172.16.10.11  — Control Plane · Nginx Ingress · Cert-Manager
+  Worker1 172.16.10.12  — App Pods (FastAPI · Spring Boot · Frontend · OCR Worker)
+  Worker2 172.16.10.13  — Data Pods (PostgreSQL · Redis · MinIO · Kafka) · Harbor
+
+DevOps 서버 172.16.10.10 (K8s 클러스터 외부)
+  GitLab CE(8929) · GitLab Runner · NFS Server
+
+접속 주소 (데모)
+  PC + 모바일: http://snscore.172.16.10.11.nip.io:30080
+  폴백(IP 직접): http://172.16.10.11:30080
+```
+
+---
+
+## 🔗 외부 링크
+
+| 항목 | 링크 |
+|------|------|
+| GitLab 저장소 (app) | `http://172.16.10.10:8929/snscore/app` |
+| GitLab 저장소 (k8s-manifests) | `http://172.16.10.10:8929/snscore/k8s-manifests` |
+| Harbor 레지스트리 | `http://172.16.10.13:8080` |
+| ArgoCD UI | `https://172.16.10.11:30443` |
+| 데모 접속 URL | `http://snscore.172.16.10.11.nip.io:30080` |
+
+---
+
+> 📌 문서 수정 시 해당 Wiki 페이지에 직접 편집하고, 변경 이유를 편집 요약란에 간단히 기재해 주세요.
+
+
+
+<!--
+
+
 <div align="center">
 
 # 🎓 수능 AI 대학 입시 예측 플랫폼
@@ -56,6 +165,7 @@
 | **Infra** | K8s, ArgoCD, Kafka | 온프레미스 인프라 구축 및 메시지 큐 파이프라인 설계 |
 | **Database** | PostgreSQL, Redis, MinIO | 데이터 정합성 설계, 랭킹 캐싱, 오브젝트 스토리지 운영 |
 
+-->
 
 <!--
 ---
