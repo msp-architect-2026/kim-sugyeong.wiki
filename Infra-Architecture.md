@@ -290,7 +290,7 @@ k8s-cluster/
 
 ---
 
-[← Wiki Home](Home)
+[🏠 Wiki Home으로 돌아가기](Home)
 
 
 
