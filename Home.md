@@ -27,7 +27,10 @@
 | 문서 | 내용 요약 | 바로가기 |
 |------|----------|---------|
 | 📊 **구현 완료 보고서** | 기술 선택 근거 · 트러블슈팅 5건 · GitOps 자동화 · 향후 계획 | [Implementation_Completion_Report.md](../blob/develop/docs/Implementation_Completion_Report.md) |
+
+<!--
 | 🐛 **트러블슈팅 기록** | Tailscale 충돌 · 403 에러 · ImagePullBackOff · OOM · CrashLoop 등 | [트러블슈팅 기록](트러블슈팅-기록) |
+-->
 
 ---
 
