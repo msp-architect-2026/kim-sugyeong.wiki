@@ -159,7 +159,7 @@ test:frontend:
   services:
     - docker:24-dind
   before_script:
-    # HARBOR_USER = robot$snscore+test-robot (GitLab CI Variable)
+    # HARBOR_USER = robot$snscore+git-ci-robot (GitLab CI Variable)
     # HARBOR_PASSWORD = Robot Account Token (Protected + Masked)
     - docker login -u $HARBOR_USER -p $HARBOR_PASSWORD $HARBOR_REGISTRY
   script:
