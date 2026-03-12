@@ -1,8 +1,45 @@
 # 🏗 Infra Architecture
 
-[← Wiki Home](Home)
+[🏠 Wiki Home으로 돌아가기](Home)
 
 > ⚠️ **AWS 서비스 미사용** — 전 구간 On-Premise 구성
+
+---
+
+## 📍 서버 구성 현황
+
+> ⚠️ **중요:** DevOps 서버(172.16.10.10)는 **K8s 클러스터 외부의 독립 서버**입니다.
+> K8s 클러스터는 Master + Worker1 + Worker2, **총 3노드**로 구성됩니다.
+
+### 🔵 K8s 클러스터 노드 (3노드 · Calico CNI)
+
+| 노드 | 역할 | IP |
+|------|------|----|
+| **Master** | K8s Control Plane · Nginx Ingress · Cert-Manager | `172.16.10.11` |
+| **Worker1** | 애플리케이션 Pod (FastAPI · Spring Boot · Frontend · OCR Worker) | `172.16.10.12` |
+| **Worker2** | 데이터 계층 (PostgreSQL · Redis · MinIO · Kafka) · Harbor | `172.16.10.13` |
+
+### 🟠 외부 인프라 서버 (K8s 클러스터 비포함)
+
+| 서버 | 역할 | IP | RAM |
+|------|------|----|-----|
+| **DevOps** | GitLab CE · GitLab Runner · NFS Server | `172.16.10.10` | 11GB |
+
+> **DevOps 서버는 K8s 클러스터 멤버가 아닙니다.**
+> GitLab CE(코드 저장소), GitLab Runner(CI 잡 실행), NFS Server(스토리지 제공)를
+> Docker Compose 기반으로 운영하며, K8s API 서버와 별도로 존재합니다.
+> `kubectl` 명령은 **Master 노드(172.16.10.11)** 에서 실행합니다.
+
+### 내부 도메인 체계
+모든 서비스는 `.내부도메인.com` DNS 체계를 사용합니다.
+
+| 서비스 | URL | 포트 |
+|--------|-----|------|
+| GitLab CE | `http://gitlab.내부도메인.com:8929` | HTTP 8929, SSH 8022 |
+| Harbor Registry | `harbor.내부도메인.com` | HTTP 8080 |
+| ArgoCD | `https://argocd.내부도메인.com` | HTTPS (Ingress) |
+| Grafana | `https://grafana.내부도메인.com` | HTTPS (Ingress) |
+| 서비스 API | `https://api.내부도메인.com` | HTTPS (Ingress) |
 
 ---
 
@@ -10,39 +47,48 @@
 
 ```
   ┌──────────────────────────────────────────────────────────────┐
-  │                    On-Premise K8s Cluster                    │
-  │                                                              │
-  │  ┌─────────────────────────────────────────────────────────┐ │
-  │  │               CI/CD Pipeline                            │ │
-  │  │  [GitLab] → [GitLab CI] → [Harbor Registry]            │ │
-  │  │                  │                                      │ │
-  │  │                  └──► [ArgoCD] ──► 각 Pod 배포          │ │
-  │  └─────────────────────────────────────────────────────────┘ │
-  │                                                              │
-  │  ┌────────────────────────────────────────────────────────┐  │
-  │  │                  Ingress Layer                         │  │
-  │  │  User ──HTTPS──► [Nginx Ingress + Cert-Manager]        │  │
-  │  └──────────────────────────┬─────────────────────────────┘  │
-  │                             │                                │
-  │        ┌────────────────────┼────────────────────┐          │
-  │        ▼                    ▼                    ▼          │
-  │  [Frontend Pod]    [FastAPI Pod + HPA]  [Spring Boot Pod]   │
-  │  React PWA         OCR 분석 · 추천       회원 · 결제 · 원서   │
-  │                             │                               │
-  │                    [Kafka Broker]                           │
-  │                             │                               │
-  │                    [OCR Worker Pod + HPA]                   │
-  │                    PaddleOCR 처리                           │
-  │                                                              │
-  │  ┌────────────────────────────────────────────────────────┐  │
-  │  │                  Data Layer                            │  │
-  │  │  [PostgreSQL]   [Redis]   [MinIO]   [Vault]            │  │
-  │  └────────────────────────────────────────────────────────┘  │
-  │                                                              │
-  │  ┌────────────────────────────────────────────────────────┐  │
-  │  │                  Observability                         │  │
-  │  │  [Prometheus] ──► [Grafana]      [K6 부하 테스트]       │  │
-  │  └────────────────────────────────────────────────────────┘  │
+            [외부 서버] DevOps 172.16.10.10                       
+      GitLab CE(8929) · GitLab Runner · NFS Server               
+      K8s 클러스터와 네트워크로 연결되나 클러스터 멤버는 아님        
+  └─────────────────────────┬────────────────────────────────────┘
+                            │ git push / CI 잡 트리거 / NFS 마운트
+  ┌─────────────────────────▼────────────────────────────────────┐
+                On-Premise K8s Cluster (3노드 · Calico CNI)       
+                                                                  
+     ┌─────────────────────────────────────────────────────────┐  
+     │                  CI/CD Pipeline                         │  
+     │        [GitLab CI] → [Harbor:8080 (Worker2)]            │   
+     │           harbor.내부도메인.com                          │  
+     │                     │                                   │  
+     │                     └──► [ArgoCD] ──► 각 Pod 배포        │   
+     └─────────────────────────────────────────────────────────┘  
+                                                                  
+     ┌────────────────────────────────────────────────────────┐   
+     │                    Ingress Layer                       │   
+     │  User ──HTTPS──► [Nginx Ingress NodePort 30080/30443]  │   
+     │                   + Cert-Manager (snscore-ca-issuer)   │   
+     └──────────────────────────┬─────────────────────────────┘   
+                                │                                
+           ┌────────────────────┼────────────────────┐          
+           ▼                    ▼                    ▼           
+     [Frontend Pod]    [FastAPI Pod + HPA]  [Spring Boot Pod]    
+     React PWA         OCR 분석 · 추천       회원 · 결제 · 원서     
+     (Worker1)         (Worker1)             (Worker1)            
+                                │                                 
+                       [Kafka Broker]  (Worker2)                  
+                                │                                 
+                       [OCR Worker Pod + HPA]  (Worker1)          
+                       PaddleOCR 처리                             
+                                                                  
+     ┌────────────────────────────────────────────────────────┐   
+     │            Data Layer (Worker2)                        │   
+     │  [PostgreSQL]   [Redis]   [MinIO]   [Vault]            │   
+     └────────────────────────────────────────────────────────┘   
+                                                                  
+     ┌────────────────────────────────────────────────────────┐   
+     │                  Observability                         │   
+     │  [Prometheus] ──► [Grafana]      [K6 부하 테스트]       │   
+     └────────────────────────────────────────────────────────┘   
   └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -52,20 +98,82 @@
 
 ### 🔄 CI/CD
 
-| 컴포넌트 | 역할 | 선택 이유 |
-|----------|------|----------|
-| **GitLab CI** | 코드 push 시 자동 빌드 · 테스트 · Docker 이미지 생성 및 Harbor 푸시 | GitHub Actions 대신 온프레미스 자체 호스팅 가능 |
-| **ArgoCD** | Git 저장소의 K8s 매니페스트 상태를 클러스터에 자동 동기화 (GitOps) | 수동 `kubectl apply` 제거, 변경 이력 추적, 롤백 1클릭 |
-| **Harbor** | 온프레미스 Docker 이미지 레지스트리 | AWS ECR 없이 이미지 관리, 취약점 스캔 내장 |
+| 컴포넌트 | URL / 위치 | 역할 | 선택 이유 |
+|----------|-----------|------|----------|
+| **GitLab CE** | `http://gitlab.내부도메인.com:8929` (DevOps 서버: 172.16.10.10) | 코드 push 시 자동 빌드 · 테스트 · Docker 이미지 생성 및 Harbor 푸시 | GitHub Actions 대신 온프레미스 자체 호스팅 가능 |
+| **GitLab Runner** | DevOps 서버 → 이슈 #5에서 K8s Executor로 전환 | CI 잡 실행 — test · build · push · update-manifest | K8s Executor 전환 시 빌드 Pod는 Worker1에 스케줄링 |
+| **ArgoCD** | `https://argocd.내부도메인.com` (K8s 클러스터 내 설치) | Git 저장소의 K8s 매니페스트 상태를 클러스터에 자동 동기화 (GitOps) | 수동 `kubectl apply` 제거, 변경 이력 추적, 롤백 1클릭 |
+| **Harbor** | `harbor.내부도메인.com` (Worker2: 172.16.10.13:8080) | 온프레미스 Docker 이미지 레지스트리 · Trivy 취약점 스캔 | AWS ECR 없이 이미지 관리, 취약점 스캔 내장 |
 
 **배포 흐름:**
 ```
-개발자 git push
+개발자 git push (DevOps 서버 GitLab 수신)
     → GitLab CI: 빌드 + 테스트 + 이미지 빌드
-    → Harbor: 이미지 푸시 (태그: 커밋 SHA)
-    → ArgoCD: 매니페스트 변경 감지
-    → K8s Cluster: 자동 롤링 업데이트
+    → Harbor (harbor.내부도메인.com/snscore/{서비스}:{브랜치}-{SHA}): 이미지 푸시
+    → k8s-manifests 레포: 이미지 태그 자동 업데이트 (sed)
+    → ArgoCD (K8s 클러스터 내): 매니페스트 변경 감지
+    → K8s 3노드 클러스터: 자동 롤링 업데이트 (harbor-pull-secret으로 이미지 Pull)
 ```
+
+---
+
+### 📦 Harbor 이미지 레지스트리 연동
+
+**구축 사항:**
+- Harbor v2.10.2 — `harbor.내부도메인.com` (Worker2: 172.16.10.13:8080)
+- 프로젝트: `snscore` (비공개)
+- Robot Account: `robot$snscore+test-robot` (push/pull 권한)
+- Trivy 취약점 스캐너: 활성화 (push 시 자동 스캔)
+- 이미지 보관 정책: `main-*` 최근 10개 / `develop-*` 최근 5개
+
+**K8s imagePullSecret 설정 (Master 노드 172.16.10.11에서 실행):**
+```bash
+# 전체 K8s 노드(Master/Worker1/Worker2) /etc/docker/daemon.json — HTTP Harbor 허용
+{
+  "insecure-registries": ["harbor.내부도메인.com:8080", "172.16.10.13:8080"]
+}
+
+# K8s imagePullSecret 생성 (harbor-pull-secret) — Master 노드에서 실행
+kubectl create secret docker-registry harbor-pull-secret \
+  --docker-server=harbor.내부도메인.com \
+  --docker-username='robot$snscore+git-ci-robot' \
+  --docker-password='<ROBOT_TOKEN>' \
+  --namespace=<namespace>
+```
+
+**K8s Deployment imagePullSecrets 적용:**
+```yaml
+spec:
+  template:
+    spec:
+      imagePullSecrets:
+        - name: harbor-pull-secret
+      containers:
+        - name: fastapi
+          image: harbor.내부도메인.com/snscore/fastapi:develop-a1b2c3d
+```
+
+---
+
+### 💾 스토리지 아키텍처 (NFS 기반, 구축 완료 ✅)
+
+NFS 서버는 **DevOps 서버(172.16.10.10)** 에서 운영합니다.
+DevOps 서버는 K8s 클러스터 멤버가 아니지만, NFS 프로토콜로 K8s 3개 노드에 스토리지를 제공합니다.
+
+```
+DevOps 서버 (172.16.10.10) — NFS Server [K8s 클러스터 외부]
+  /data/nfs/
+  ├── gitlab/
+  │   ├── config/   → GitLab 설정
+  │   ├── logs/     → GitLab 로그
+  │   └── data/     → GitLab 데이터
+  ├── harbor/       → Harbor 이미지 데이터
+  ├── postgres/     → PostgreSQL 데이터 (예정)
+  ├── redis/        → Redis AOF/RDB (예정)
+  └── minio/        → MinIO 오브젝트 스토리지 (예정)
+```
+
+K8s의 `nfs-subdir-external-provisioner`가 NFS 기반 동적 PVC를 자동 프로비저닝합니다.
 
 ---
 
@@ -73,9 +181,11 @@
 
 | 컴포넌트 | 역할 | 선택 이유 |
 |----------|------|----------|
-| **Nginx Ingress** | 외부 트래픽을 K8s 서비스로 라우팅, SSL 종료 | 경량 리버스 프록시, K8s 네이티브 통합 |
-| **Cert-Manager** | Let's Encrypt TLS 인증서 자동 발급 및 갱신 | 수동 인증서 관리 불필요, 90일 자동 갱신 |
+| **Nginx Ingress** | 외부 트래픽을 K8s 서비스로 라우팅, SSL 종료 · NodePort 30080/30443 | 경량 리버스 프록시, K8s 네이티브 통합 |
+| **Cert-Manager** | Self-signed CA 인증서 자동 발급 (snscore-ca-issuer) | 수동 인증서 관리 불필요, On-Premise 환경 TLS |
 | **Vault** | DB 비밀번호, API 키, JWT 시크릿 중앙 관리 | 코드베이스 시크릿 노출 방지, 동적 시크릿 발급 |
+
+> 📝 Cert-Manager ClusterIssuer는 Self-signed CA(`snscore-ca-issuer`)로 구성되었습니다.
 
 ---
 
@@ -476,6 +586,55 @@ k8s-cluster/
 
 ---
 
-[← Wiki Home](Home)
+[🏠 Wiki Home으로 돌아가기](Home)
 
 -->
+
+
+
+<!--
+맨 처음
+
+## 전체 인프라 구성도
+
+```
+  ┌──────────────────────────────────────────────────────────────┐
+  │                    On-Premise K8s Cluster                    │
+  │                                                              │
+  │  ┌─────────────────────────────────────────────────────────┐ │
+  │  │               CI/CD Pipeline                            │ │
+  │  │  [GitLab] → [GitLab CI] → [Harbor Registry]             │ │
+  │  │                  │                                      │ │
+  │  │                  └──► [ArgoCD] ──► 각 Pod 배포           │ │
+  │  └─────────────────────────────────────────────────────────┘ │
+  │                                                              │
+  │  ┌────────────────────────────────────────────────────────┐  │
+  │  │                  Ingress Layer                         │  │
+  │  │  User ──HTTPS──► [Nginx Ingress + Cert-Manager]        │  │
+  │  └──────────────────────────┬─────────────────────────────┘  │
+  │                             │                                │
+  │        ┌────────────────────┼────────────────────┐           │
+  │        ▼                    ▼                    ▼           │
+  │  [Frontend Pod]    [FastAPI Pod + HPA]  [Spring Boot Pod]    │
+  │  React PWA         OCR 분석 · 추천       회원 · 결제 · 원서    │
+  │                             │                                │
+  │                    [Kafka Broker]                            │
+  │                             │                                │
+  │                    [OCR Worker Pod + HPA]                    │
+  │                    PaddleOCR 처리                            │
+  │                                                              │
+  │  ┌────────────────────────────────────────────────────────┐  │
+  │  │                  Data Layer                            │  │
+  │  │  [PostgreSQL]   [Redis]   [MinIO]   [Vault]            │  │
+  │  └────────────────────────────────────────────────────────┘  │
+  │                                                              │
+  │  ┌────────────────────────────────────────────────────────┐  │
+  │  │                  Observability                         │  │
+  │  │  [Prometheus] ──► [Grafana]      [K6 부하 테스트]       │  │
+  │  └────────────────────────────────────────────────────────┘  │
+  └──────────────────────────────────────────────────────────────┘
+```
+
+-->
+
+***
