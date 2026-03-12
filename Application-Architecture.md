@@ -19,46 +19,83 @@
                              │ HTTPS / REST
 ┌────────────────────────────▼────────────────────────────────────┐
 │                      Gateway Layer                              │
-│              Nginx Ingress (라우팅 + Rate Limiting)              │
-│   /api/ocr·recommend·result → FastAPI                          │
-│   /api/auth·payment·apply   → Spring Boot                      │
+│              Nginx Ingress (라우팅 + Rate Limiting)              |
+│   /api/ocr·recommend·result → FastAPI                           │
+│   /api/auth·payment·apply   → Spring Boot                       │
 └───────────┬────────────────────────────────┬────────────────────┘
             │                                │
 ┌───────────▼───────────┐   ┌────────────────▼────────────────────┐
-│   FastAPI Service     │   │        Spring Boot Service           │
-│   (Python)            │   │        (Java)                        │
-│                       │   │                                      │
-│ · OCR 상태 조회        │   │ · 회원가입 / 로그인 (JWT)             │
-│ · 대학 추천 API        │   │ · 결제 처리 (토스페이먼츠)            │
+│   FastAPI Service     │   │        Spring Boot Service          │
+│   (Python)            │   │        (Java)                       │
+│                       │   │                                     │
+│ · OCR 상태 조회        │   │ · 회원가입 / 로그인 (JWT)            │
+│ · 대학 추천 API        │   │ · 결제 처리 (토스페이먼츠)           |
 │ · 합격 확률 예측       │   │ · 원서 접수 관리                     │
 │ · 랭킹 조회            │   │ · 마이페이지 이력                    │
 └───────────┬───────────┘   └────────────────┬────────────────────┘
-            │ Kafka Produce                   │
+            │ Kafka Produce                  │
 ┌───────────▼───────────┐                    │
 │   Kafka Broker        │                    │
 │   Topic: ocr-jobs     │                    │
 └───────────┬───────────┘                    │
-            │ Kafka Consume                   │
+            │ Kafka Consume                  │
 ┌───────────▼───────────┐                    │
-│   OCR Worker Service  │                    │
-│   (Python + HPA)      │                    │
-│                       │                    │
-│ · PaddleOCR 실행       │                    │
-│ · 등급 파싱            │                    │
-│ · 결과 DB 저장         │                    │
+    OCR Worker Service                       │
+    (Python + HPA)                           │
+                                             │
+  · PaddleOCR 실행                            │
+  · 등급 파싱                                 │
+  · 결과 DB 저장                              │
+                                             |
 └───────────┬───────────┘                    │
             │                                │
 ┌───────────▼────────────────────────────────▼────────────────────┐
 │                         Data Layer                              │
 │                                                                 │
 │   [PostgreSQL]        [Redis]          [MinIO]                  │
-│   · Users             · 실시간 랭킹     · 성적표 이미지          │
-│   · OCR Results       · 세션 캐시      · (S3 호환)              │
-│   · Recommendations   · OCR 상태       │                        │
+│   · Users             · 실시간 랭킹     · 성적표 이미지           │
+│   · OCR Results       · 세션 캐시      · (S3 호환)               │
+│   · Recommendations   · OCR 상태                                │
 │   · Payments                                                    │
 │   · Applications                                                │
 └─────────────────────────────────────────────────────────────────┘
 ```
+
+---
+
+## 🐳 컨테이너 이미지 관리 (Harbor 중심)
+
+모든 서비스 컨테이너 이미지는 온프레미스 Harbor 레지스트리에서 관리됩니다.
+
+### 이미지 Pull 워크플로우
+```
+GitLab CI (빌드)
+    │
+    ▼  docker push
+Harbor (harbor.내부도메인.com)
+    │  snscore 프로젝트
+    │  imagePullSecrets: harbor-pull-secret
+    ▼  kubectl apply / ArgoCD Sync
+K8s Pod (컨테이너 실행)
+    · frontend     → harbor.내부도메인.com/snscore/frontend:{태그}
+    · fastapi      → harbor.내부도메인.com/snscore/fastapi:{태그}
+    · spring       → harbor.내부도메인.com/snscore/spring:{태그}
+    · ocr-worker   → harbor.내부도메인.com/snscore/ocr-worker:{태그}
+```
+
+### 이미지 네이밍 규칙
+```
+harbor.내부도메인.com/snscore/{서비스}:{브랜치}-{커밋SHA 7자리}
+
+예시:
+  harbor.내부도메인.com/snscore/fastapi:develop-a1b2c3d
+  harbor.내부도메인.com/snscore/frontend:main-f4e5d6c
+```
+
+### K8s imagePullSecret
+- Secret 이름: `harbor-pull-secret`
+- 인증 계정: `robot$snscore+git-ci-robot` (Harbor Robot Account)
+- 등록 네임스페이스: `frontend`, `backend`, `ocr-worker`
 
 ---
 
@@ -237,3 +274,5 @@ def get_recommendations(ocr_result_id: str, user_id: str):
 ---
 
 [🏠 Wiki Home으로 돌아가기](Home)
+
+***
