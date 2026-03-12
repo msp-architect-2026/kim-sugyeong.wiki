@@ -27,37 +27,37 @@
     │  git push / PR 머지
     ▼
 ┌──────────────────────────────────────────────────────────────┐
-│                        GitLab CI                             │
-│           http://gitlab.내부도메인.com:8929                   │
-│                                                              │
-│  Stage 1: test                                               │
-│    · 유닛 테스트 실행                                         │
-│    · 코드 린트 검사                                           │
-│                                                              │
-│  Stage 2: build                                              │
-│    · Docker 이미지 빌드                                      │
-│    · 태그: {브랜치명}-{커밋SHA 7자리}                         │
-│                                                              │
-│  Stage 3: push                                               │
-│    · Harbor 레지스트리에 이미지 푸시                          │
-│      harbor.내부도메인.com/snscore/{서비스}:{태그}            │
-│    · Trivy 취약점 스캔 (Harbor 내장)                         │
-│                                                              │
-│  Stage 4: update-manifest                                   │
-│    · K8s 매니페스트 레포 image 태그 자동 업데이트             │
+                         GitLab CI                              
+            http://gitlab.내부도메인.com:8929                    
+                                                                
+   Stage 1: test                                                
+     · 유닛 테스트 실행                                          
+     · 코드 린트 검사                                            
+                                                                
+   Stage 2: build                                               
+     · Docker 이미지 빌드                                       
+     · 태그: {브랜치명}-{커밋SHA 7자리}                          
+                                                               
+   Stage 3: push                                               
+     · Harbor 레지스트리에 이미지 푸시                           
+       harbor.내부도메인.com/snscore/{서비스}:{태그}             
+     · Trivy 취약점 스캔 (Harbor 내장)                          
+                                                               
+   Stage 4: update-manifest                                    
+     · K8s 매니페스트 레포 image 태그 자동 업데이트               
 └──────────────────────────────────────────────────────────────┘
     │
     │  매니페스트 변경 감지
     ▼
 ┌──────────────────────────────────────────────────────────────┐
-│                   ArgoCD (GitOps)                            │
-│                                                              │
-│   Git 매니페스트 레포 ←── 자동 감지 ──→ K8s 클러스터          │
-│        (Desired State)               (Actual State)         │
-│                                                              │
-│   dev 환경:     Auto-Sync ON                                 │
-│   staging 환경: Auto-Sync + K6 부하 테스트 트리거             │
-│   prod 환경:    수동 승인 후 Sync (Manual)                    │
+                    ArgoCD (GitOps)                             
+                                                                
+    Git 매니페스트 레포 ←── 자동 감지 ──→ K8s 클러스터            
+         (Desired State)               (Actual State)           
+                                                                
+    dev 환경:     Auto-Sync ON                                  
+    staging 환경: Auto-Sync + K6 부하 테스트 트리거              
+    prod 환경:    수동 승인 후 Sync (Manual)                    
 └──────────────────────────────────────────────────────────────┘
     │
     ▼
