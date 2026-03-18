@@ -50,14 +50,14 @@
 └───────────┬───────────┘                    │
             │                                │
 ┌───────────▼────────────────────────────────▼────────────────────┐
-│                         Data Layer                              │
-│                                                                 │
-│   [PostgreSQL]        [Redis]          [MinIO]                  │
-│   · Users             · 실시간 랭킹     · 성적표 이미지           │
-│   · OCR Results       · 세션 캐시      · (S3 호환)               │
-│   · Recommendations   · OCR 상태                                │
-│   · Payments                                                    │
-│   · Applications                                                │
+                          Data Layer                               
+                                                                   
+    [PostgreSQL]        [Redis]          [MinIO]                   
+    · Users             · 실시간 랭킹     · 성적표 이미지            
+    · OCR Results       · 세션 캐시      · (S3 호환)                
+    · Recommendations   · OCR 상태                                 
+    · Payments                                                     
+    · Applications                                                 
 └─────────────────────────────────────────────────────────────────┘
 ```
 
