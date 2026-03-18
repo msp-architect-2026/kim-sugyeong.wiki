@@ -60,7 +60,7 @@
 
 | 이슈 | 내용 | 완료일 |
 |------|------|--------|
-| — | FastAPI OCR 스캔 엔드포인트 (`POST /api/ocr/scan` · EasyOCR · CPU-only) | 데모 직전 |
+| — | FastAPI OCR 스캔 엔드포인트 (`POST /api/ocr/scan` · EasyOCR · CPU-only) | 수정 중 |
 | — | React PWA 카메라/갤러리 업로드 + 결과 렌더링 UI | 데모 직전 |
 | — | K8s imagePullSecrets · DATABASE_URL 환경변수 체인 수정 | 데모 직전 |
 | — | nip.io Ingress 경로 기반 라우팅 (PC + 모바일 동시 접근) | 데모 직전 |
