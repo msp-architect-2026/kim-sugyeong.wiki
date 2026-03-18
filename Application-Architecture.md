@@ -175,7 +175,7 @@ src/main/java/
 ```
 worker/
 ├── consumer.py        # Kafka Consumer (ocr-jobs 토픽 구독)
-├── ocr_engine.py      # PaddleOCR 실행 및 텍스트 추출
+├── ocr_engine.py      # EasyOCR 실행 및 텍스트 추출
 ├── parser.py          # 성적표 텍스트 → 과목별 등급 파싱
 └── db_writer.py       # 파싱 결과 PostgreSQL 저장
 ```
@@ -184,7 +184,7 @@ worker/
 ```
 Kafka 메시지 수신
     → MinIO에서 이미지 다운로드
-    → PaddleOCR 텍스트 추출
+    → EasyOCR 텍스트 추출
     → 정규식으로 과목별 등급 파싱
     → OCR_RESULTS, GRADE_SCORES 테이블에 저장
     → OCR 상태를 DONE으로 업데이트
@@ -206,7 +206,7 @@ Kafka 메시지 수신
     
 [OCR Worker] Kafka 메시지 소비
     → MinIO에서 이미지 다운로드
-    → PaddleOCR 실행
+    → EasyOCR 실행
     → 과목별 등급 파싱
     → PostgreSQL에 GRADE_SCORES 저장
     → OCR_RESULTS status = DONE 업데이트
