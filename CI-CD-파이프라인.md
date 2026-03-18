@@ -484,7 +484,7 @@ HashiCorp Vault
 ### GitLab CI 시크릿 관리
 ```
 GitLab → Settings → CI/CD → Variables (Protected + Masked)
-  ├── HARBOR_USER       = robot$snscore+test-robot
+  ├── HARBOR_USER       = robot$snscore+git-ci-robot
   ├── HARBOR_PASSWORD   = <Robot Account Token>
   └── CI_DEPLOY_TOKEN   = <Deploy Token>
 ```
