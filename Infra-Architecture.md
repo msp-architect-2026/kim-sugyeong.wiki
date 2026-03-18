@@ -122,7 +122,7 @@
 **구축 사항:**
 - Harbor v2.10.2 — `harbor.내부도메인.com` (Worker2: 172.16.10.13:8080)
 - 프로젝트: `snscore` (비공개)
-- Robot Account: `robot$snscore+test-robot` (push/pull 권한)
+- Robot Account: `robot$snscore+git-ci-robot` (push/pull 권한)
 - Trivy 취약점 스캐너: 활성화 (push 시 자동 스캔)
 - 이미지 보관 정책: `main-*` 최근 10개 / `develop-*` 최근 5개
 
@@ -271,7 +271,7 @@ export const options = {
 k8s-cluster/
 ├── namespace: frontend        (React PWA)
 ├── namespace: backend         (FastAPI, Spring Boot)
-├── namespace: ocr-worker      (PaddleOCR Worker)
+├── namespace: ocr-worker      (EasyOCR Worker)
 ├── namespace: data            (PostgreSQL, Redis, MinIO, Kafka)
 ├── namespace: monitoring      (Prometheus, Grafana)
 ├── namespace: cicd            (ArgoCD, Harbor)
